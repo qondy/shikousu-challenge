@@ -1,4 +1,4 @@
-import { Decision, Feel, FuKind } from './types';
+import { Decision, Feel, FuKind, NotDoReason } from './types';
 
 /** 「最初の一歩」が準備・先延ばしになっていないかを判定するための言葉 */
 const PREP_WORDS = [
@@ -69,3 +69,26 @@ export const LEVELS: { min: number; name: string }[] = [
   { min: 60, name: '泥臭いチャレンジャー' },
   { min: 100, name: '圧倒的行動力' },
 ];
+
+export const NOTDO_REASONS: { key: NotDoReason; label: string }[] = [
+  { key: 'fun', label: '楽しくない' },
+  { key: 'time', label: '時間が合わない' },
+  { key: 'energy', label: '体力・気力がもたない' },
+  { key: 'cost', label: 'お金がかかりすぎる' },
+  { key: 'delegate', label: '得意な人に任せる' },
+  { key: 'other', label: 'その他' },
+];
+
+export const isNotDoReason = (v: unknown): v is NotDoReason => NOTDO_REASONS.some((r) => r.key === v);
+export const notDoReasonLabel = (r: NotDoReason): string => NOTDO_REASONS.find((x) => x.key === r)?.label ?? 'その他';
+
+/** 記号・空白を除いて小文字にした比較用の文字列 */
+const normalize = (s: string): string => s.toLowerCase().replace(/[\s　、。・,.!！?？「」『』()（）]/g, '');
+
+/** 2つのタイトルが同じことを指していそうか（片方がもう片方を含む。短すぎる語は除く） */
+export function isSimilarTitle(a: string, b: string): boolean {
+  const x = normalize(a);
+  const y = normalize(b);
+  if (x.length < 2 || y.length < 2) return false;
+  return x.includes(y) || y.includes(x);
+}

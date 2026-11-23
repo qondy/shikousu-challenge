@@ -122,6 +122,7 @@
           <div class="field">
             <label class="field__label" for="input-title">思いついたこと</label>
             <input type="text" id="input-title" maxlength="60" placeholder="例：週末にキッチンカーを出してみる" autocomplete="off" />
+            <p class="notdo-warning hidden" id="notdo-warning" role="status"></p>
           </div>
           <div class="field">
             <label class="field__label" for="input-step">5分でできる最初の一歩</label>
@@ -199,6 +200,31 @@
         <p class="fu-converted" id="fu-converted"></p>
       </section>
 
+      <!-- もうやらないリスト -->
+      <section class="section" id="section-notdo">
+        <div class="section__head">
+          <h2 class="section__title">もうやらないリスト <span class="count-badge" id="notdo-count">0</span></h2>
+          <p class="section__desc">やってみて自分に合わなかったことを、理由と一緒に残しておく場所。やらないことを決めるのも前進です。空いた時間と気力は、次の挑戦へ。</p>
+        </div>
+        <form id="notdo-form" class="card-surface notdo-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="input-notdo-title">もうやらないこと</label>
+            <input type="text" id="input-notdo-title" maxlength="60" placeholder="例：朝5時起きの朝活" autocomplete="off" />
+          </div>
+          <div class="field">
+            <span class="field__label">合わなかった理由</span>
+            <div class="fu-kinds" id="notdo-reasons" role="radiogroup" aria-label="合わなかった理由"></div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="input-notdo-note">ひとことメモ<span class="field__hint">任意</span></label>
+            <input type="text" id="input-notdo-note" maxlength="100" placeholder="例：夜型なので、夜に30分のほうが続いた" autocomplete="off" />
+          </div>
+          <button type="submit" id="btn-notdo-submit" class="btn btn--primary btn--block">もうやらないリストに入れる</button>
+        </form>
+        <div id="notdo-list" class="notdo-list"></div>
+        <p id="notdo-empty" class="notdo-empty">結果の記録で「やめる」を選ぶと、ここに入れられます。</p>
+      </section>
+
       <!-- 挑戦の歩み -->
       <section class="section" id="section-history">
         <div class="section__head">
@@ -267,6 +293,16 @@
       <div class="field">
         <label class="field__label" for="input-learning">学び・気づき<span class="field__hint">1行でOK</span></label>
         <input type="text" id="input-learning" maxlength="100" placeholder="例：思ったより問い合わせのハードルは低かった" autocomplete="off" />
+      </div>
+      <div class="result-notdo hidden" id="result-notdo">
+        <label class="result-notdo__toggle">
+          <input type="checkbox" id="input-result-notdo" checked />
+          <span>自分に合わなかったので「もうやらないリスト」に入れる</span>
+        </label>
+        <div class="field result-notdo__reasons" id="result-notdo-fields">
+          <span class="field__label">合わなかった理由</span>
+          <div class="fu-kinds" id="result-notdo-reasons" role="radiogroup" aria-label="合わなかった理由"></div>
+        </div>
       </div>
       <button type="button" id="btn-result-save" class="btn btn--primary btn--block btn--lg">試行数 +1 で記録する</button>
     </div>

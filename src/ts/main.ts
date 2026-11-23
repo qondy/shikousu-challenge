@@ -7,6 +7,7 @@ import {
   subscribeTries, createTry, completeTry, deleteTry, updatePlan, PlanInput,
   subscribeFus, createFu, markFuConverted, deleteFu,
   subscribeHabits, createHabit, setHabitCheck, deleteHabit,
+  subscribeNotDos, createNotDo, deleteNotDo,
 } from './store';
 import {
   PLAN_PRESETS, presetToMs, toLocalInput, fromLocalInput, planLabel, onPlanRate,
@@ -15,8 +16,9 @@ import {
 import { calcStats, calcGrowth, hoursLabel, GrowthSide } from './stats';
 import {
   DAILY_WORDS, DECISION_LABELS, FEEL_LABELS, FU_KINDS, HASSLE_LABELS, findPrepWord,
+  NOTDO_REASONS, notDoReasonLabel, isSimilarTitle,
 } from './words';
-import { Decision, Feel, Fu, FuKind, Habit, Try } from './types';
+import { Decision, Feel, Fu, FuKind, Habit, NotDo, NotDoReason, Try } from './types';
 import { initClickTracking } from './analytics';
 
 initClickTracking();
@@ -86,6 +88,19 @@ const historyTabs = $('history-tabs');
 const historyList = $('history-list');
 const historyEmpty = $('history-empty');
 const btnHistoryMore = $<HTMLButtonElement>('btn-history-more');
+const notdoWarning = $('notdo-warning');
+const notdoCount = $('notdo-count');
+const notdoForm = $<HTMLFormElement>('notdo-form');
+const inputNotdoTitle = $<HTMLInputElement>('input-notdo-title');
+const notdoReasons = $('notdo-reasons');
+const inputNotdoNote = $<HTMLInputElement>('input-notdo-note');
+const btnNotdoSubmit = $<HTMLButtonElement>('btn-notdo-submit');
+const notdoList = $('notdo-list');
+const notdoEmpty = $('notdo-empty');
+const resultNotdo = $('result-notdo');
+const inputResultNotdo = $<HTMLInputElement>('input-result-notdo');
+const resultNotdoFields = $('result-notdo-fields');
+const resultNotdoReasons = $('result-notdo-reasons');
 const growthEl = $('growth');
 const inputHistorySearch = $<HTMLInputElement>('input-history-search');
 const btnHistorySort = $<HTMLButtonElement>('btn-history-sort');
@@ -134,6 +149,11 @@ interface State {
   tries: Try[];
   fus: Fu[];
   habits: Habit[];
+  notdos: NotDo[];
+  /** もうやらないリストのフォームで選んだ理由 */
+  notdoReason: NotDoReason;
+  /** 結果記録で「やめる」を選んだときの理由 */
+  resultNotdoReason: NotDoReason;
   habitDays: number[];
   planTryId: string | null;
   hassle: number;
@@ -161,6 +181,9 @@ const state: State = {
   tries: [],
   fus: [],
   habits: [],
+  notdos: [],
+  notdoReason: 'fun',
+  resultNotdoReason: 'fun',
   habitDays: [0, 1, 2, 3, 4, 5, 6],
   planTryId: null,
   hassle: 3,
@@ -566,6 +589,76 @@ function renderFus(): void {
   }));
 }
 
+function renderNotDoReasons(container: HTMLElement, selected: NotDoReason, onSelect: (r: NotDoReason) => void): void {
+  choiceButtons(container, NOTDO_REASONS, selected, onSelect, 'chip');
+}
+
+function renderNotDos(): void {
+  renderNotDoReasons(notdoReasons, state.notdoReason, (r) => { state.notdoReason = r; renderNotDos(); });
+  const list = [...state.notdos].sort((a, b) => b.createdAt - a.createdAt);
+  notdoCount.textContent = String(list.length);
+  notdoEmpty.classList.toggle('hidden', list.length > 0);
+
+  // やってみた記録とつなぐための通し番号
+  const chrono = state.tries.filter((t) => t.doneAt !== null).sort((a, b) => (a.doneAt ?? 0) - (b.doneAt ?? 0));
+  const numberOf = new Map(chrono.map((t, i) => [t.id, i + 1]));
+
+  notdoList.replaceChildren(...list.map((n) => {
+    const card = document.createElement('article');
+    card.className = 'notdo-card';
+    const head = document.createElement('div');
+    head.className = 'notdo-card__head';
+    head.append(textEl('h3', 'notdo-card__title', n.title), textEl('span', 'notdo-card__reason', notDoReasonLabel(n.reason)));
+    card.append(head);
+    if (n.note) card.append(textEl('p', 'notdo-card__note', n.note));
+
+    const num = n.tryId ? numberOf.get(n.tryId) : undefined;
+    const meta = [`${labelOf(n.createdAt)}に決めた`, num ? `#${num} の挑戦でやってみて` : ''].filter(Boolean).join('　');
+    const foot = document.createElement('div');
+    foot.className = 'notdo-card__foot';
+    foot.append(textEl('span', 'notdo-card__meta', meta));
+    const actions = document.createElement('div');
+    actions.className = 'notdo-card__actions';
+    actions.append(
+      button('削除', 'btn btn--ghost btn--sm is-danger', () => {
+        const uid = state.uid;
+        if (!uid) return;
+        askConfirm(`「${n.title}」をもうやらないリストから削除しますか？`, () => deleteNotDo(uid, n.id));
+      }),
+      button('もう一度試す', 'btn btn--ghost btn--sm', () => retryNotDo(n)),
+    );
+    foot.append(actions);
+    card.append(foot);
+    return card;
+  }));
+}
+
+/** とびつこうとしていることが「もうやらない」と決めたことに似ていたら知らせる（登録は止めない） */
+function renderNotDoWarning(): void {
+  const title = inputTitle.value.trim();
+  const hit = title ? state.notdos.find((n) => isSimilarTitle(n.title, title)) : undefined;
+  notdoWarning.classList.toggle('hidden', !hit);
+  if (hit) {
+    notdoWarning.textContent = `「${hit.title}」は${labelOf(hit.createdAt)}に「もうやらない」と決めています（理由：${notDoReasonLabel(hit.reason)}${hit.note ? `／${hit.note}` : ''}）。やり方を変えて試すなら、そのまま登録してOKです。`;
+  }
+}
+
+function renderResultNotDo(): void {
+  resultNotdo.classList.toggle('hidden', state.decision !== 'quit');
+  resultNotdoFields.classList.toggle('hidden', !inputResultNotdo.checked);
+  renderNotDoReasons(resultNotdoReasons, state.resultNotdoReason, (r) => { state.resultNotdoReason = r; renderResultNotDo(); });
+}
+
+function retryNotDo(n: NotDo): void {
+  state.fromFuId = null;
+  inputTitle.value = n.title;
+  inputStep.value = '';
+  renderPrepWarning();
+  renderNotDoWarning();
+  focusAddForm(inputStep);
+  showToast('前回と違うやり方で、最初の一歩を決めてみましょう');
+}
+
 function growthRow(label: string, early: string, recent: string, better: boolean | null): HTMLElement {
   const row = document.createElement('div');
   row.className = 'growth__row';
@@ -682,6 +775,7 @@ function renderHistory(): void {
     badges.append(textEl('span', 'try-card__date', labelOf(t.doneAt ?? t.createdAt)));
     if (t.feel) badges.append(textEl('span', `badge badge--${t.feel}`, FEEL_LABELS[t.feel]));
     if (t.decision) badges.append(textEl('span', `badge badge--${t.decision}`, DECISION_LABELS[t.decision]));
+    if (state.notdos.some((n) => n.tryId === t.id)) badges.append(textEl('span', 'badge badge--notdo', 'もうやらない'));
 
     card.append(head, badges);
     if (t.firstStep) {
@@ -719,6 +813,7 @@ function renderResultChoices(): void {
   choiceButtons(decisionGroup, (Object.keys(DECISION_LABELS) as Decision[]).map((k) => ({ key: k, label: DECISION_LABELS[k] })),
     state.decision, (k) => { state.decision = k; renderResultChoices(); });
   btnResultSave.disabled = !state.feel || !state.decision || state.pending.has('result');
+  renderResultNotDo();
 }
 
 function renderAll(): void {
@@ -727,12 +822,15 @@ function renderAll(): void {
   renderWaiting();
   renderHabits();
   renderFus();
+  renderNotDos();
+  renderNotDoWarning();
   renderGrowth();
   renderHistory();
   renderResultChoices();
   btnTrySubmit.disabled = state.pending.has('try:create');
   btnFuSubmit.disabled = state.pending.has('fu:create');
   btnHabitSubmit.disabled = state.pending.has('habit:create');
+  btnNotdoSubmit.disabled = state.pending.has('notdo:create');
   btnPlanSave.disabled = state.pending.has('plan');
 }
 
@@ -749,6 +847,7 @@ function startFromFu(f: Fu): void {
   inputTitle.value = f.text.slice(0, 60);
   inputStep.value = '';
   renderPrepWarning();
+  renderNotDoWarning();
   focusAddForm(inputStep);
 }
 
@@ -756,6 +855,7 @@ function prefillNext(t: Try): void {
   state.fromFuId = null;
   inputTitle.value = t.decision === 'pivot' ? '' : t.title;
   inputStep.value = '';
+  renderNotDoWarning();
   inputPlanAt.value = '';
   inputCue.value = '';
   renderPresets(planPresets, inputPlanAt);
@@ -814,6 +914,8 @@ function openResult(t: Try): void {
   state.resultTryId = t.id;
   state.feel = null;
   state.decision = null;
+  state.resultNotdoReason = 'fun';
+  inputResultNotdo.checked = true;
   inputLearning.value = '';
   resultTarget.textContent = t.title;
   renderResultChoices();
@@ -864,6 +966,7 @@ function handleUser(user: User | null): void {
   state.tries = [];
   state.fus = [];
   state.habits = [];
+  state.notdos = [];
   state.uid = user?.uid ?? null;
 
   if (!user) {
@@ -889,6 +992,7 @@ function handleUser(user: User | null): void {
     subscribeTries(user.uid, (list) => { state.tries = list; renderAll(); }, onLoadError),
     subscribeFus(user.uid, (list) => { state.fus = list; renderAll(); }, onLoadError),
     subscribeHabits(user.uid, (list) => { state.habits = list; renderAll(); }, onLoadError),
+    subscribeNotDos(user.uid, (list) => { state.notdos = list; renderAll(); }, onLoadError),
   );
 }
 
@@ -920,6 +1024,33 @@ btnLogout.addEventListener('click', async () => {
 });
 
 inputStep.addEventListener('input', renderPrepWarning);
+inputTitle.addEventListener('input', renderNotDoWarning);
+inputResultNotdo.addEventListener('change', renderResultNotDo);
+
+notdoForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const uid = state.uid;
+  if (!uid) return;
+  const title = inputNotdoTitle.value.trim();
+  if (!title) {
+    showToast('もうやらないことを入力してください');
+    inputNotdoTitle.focus();
+    return;
+  }
+  if (state.notdos.some((n) => n.title === title)) {
+    showToast('すでにもうやらないリストに入っています');
+    return;
+  }
+  const reason = state.notdoReason;
+  const note = inputNotdoNote.value.trim().slice(0, 100);
+  void withLock('notdo:create', async () => {
+    await createNotDo(uid, title.slice(0, 60), reason, note, null);
+    inputNotdoTitle.value = '';
+    inputNotdoNote.value = '';
+    state.notdoReason = 'fun';
+    showToast('もうやらないリストに入れました。空いた時間は次の挑戦へ');
+  });
+});
 
 tryForm.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -1053,10 +1184,16 @@ btnResultSave.addEventListener('click', () => {
   if (!uid || !id || !feel || !decision) return;
   const t = state.tries.find((x) => x.id === id);
   const learning = inputLearning.value.trim().slice(0, 100);
+  const addNotDo = decision === 'quit' && inputResultNotdo.checked && !!t;
+  const reason = state.resultNotdoReason;
   void withLock('result', async () => {
     await completeTry(uid, id, feel, decision, learning);
+    if (addNotDo && t && !state.notdos.some((n) => n.tryId === id)) {
+      await createNotDo(uid, t.title, reason, learning, id);
+    }
     closeResult();
-    const msg = feel === 'fail' ? '試行数 +1！ 失敗は知見。次の打席へ' : '試行数 +1！ ナイスアクション';
+    const msg = addNotDo ? '試行数 +1！ 合わないとわかったのも収穫。もうやらないリストに入れました'
+      : feel === 'fail' ? '試行数 +1！ 失敗は知見。次の打席へ' : '試行数 +1！ ナイスアクション';
     showToast(msg);
     if (t && decision !== 'quit') prefillNext({ ...t, decision });
   });

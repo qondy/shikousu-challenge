@@ -2,8 +2,8 @@ import {
   collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, deleteField, increment,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { isDecision, isFeel, isFuKind } from './words';
-import { Decision, Feel, Fu, FuKind, Habit, Try } from './types';
+import { isDecision, isFeel, isFuKind, isNotDoReason } from './words';
+import { Decision, Feel, Fu, FuKind, Habit, NotDo, NotDoReason, Try } from './types';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const msOrNull = (v: unknown): number | null => (typeof v === 'number' && v > 0 ? v : null);
@@ -149,4 +149,36 @@ export function setHabitCheck(uid: string, id: string, date: string, on: boolean
 
 export function deleteHabit(uid: string, id: string): Promise<void> {
   return deleteDoc(doc(db, 'users', uid, 'habits', id));
+}
+
+export function subscribeNotDos(
+  uid: string,
+  onData: (list: NotDo[]) => void,
+  onError: (err: Error) => void,
+): () => void {
+  return onSnapshot(collection(db, 'users', uid, 'notdos'), (snap) => {
+    const list: NotDo[] = [];
+    snap.forEach((d) => {
+      const data = d.data();
+      const createdAt = msOrNull(data.createdAt);
+      if (!createdAt || typeof data.title !== 'string') return;
+      list.push({
+        id: d.id,
+        title: data.title,
+        reason: isNotDoReason(data.reason) ? data.reason : 'other',
+        note: str(data.note),
+        tryId: typeof data.tryId === 'string' ? data.tryId : null,
+        createdAt,
+      });
+    });
+    onData(list);
+  }, onError);
+}
+
+export async function createNotDo(uid: string, title: string, reason: NotDoReason, note: string, tryId: string | null): Promise<void> {
+  await addDoc(collection(db, 'users', uid, 'notdos'), { title, reason, note, tryId, createdAt: Date.now() });
+}
+
+export function deleteNotDo(uid: string, id: string): Promise<void> {
+  return deleteDoc(doc(db, 'users', uid, 'notdos', id));
 }

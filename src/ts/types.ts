@@ -44,3 +44,16 @@ export interface Habit {
   checks: Set<string>;
   createdAt: number;
 }
+
+export type NotDoReason = 'fun' | 'time' | 'energy' | 'cost' | 'delegate' | 'other';
+
+/** もうやらないこと（やってみて自分に合わなかったこと） */
+export interface NotDo {
+  id: string;
+  title: string;
+  reason: NotDoReason;
+  note: string;
+  /** やってみた記録から登録した場合、その挑戦のID */
+  tryId: string | null;
+  createdAt: number;
+}

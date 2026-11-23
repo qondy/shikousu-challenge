@@ -1137,3 +1137,130 @@ a.btn {
 h4.try-card__title {
   margin: 0;
 }
+
+// ===== もうやらないリスト =====
+.notdo-warning {
+  margin-top: $spacing-sm;
+  font-size: $font-size-sm;
+  color: $color-text;
+  background: $color-surface-2;
+  border-left: 3px solid $color-soso;
+  border-radius: $radius-sm;
+  padding: $spacing-sm $spacing-md;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.notdo-form {
+  margin-bottom: $spacing-md;
+}
+
+.notdo-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.notdo-card {
+  background: $color-surface;
+  border-radius: $radius-md;
+  padding: 12px $spacing-md;
+  border-left: 4px solid $color-soso;
+  box-shadow: 0 1px 6px rgba($color-primary, 0.06);
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-sm;
+  }
+
+  &__title {
+    font-size: $font-size-base;
+    font-weight: 800;
+    line-height: 1.5;
+    color: $color-text-muted;
+    text-decoration: line-through;
+    text-decoration-color: rgba($color-soso, 0.7);
+    word-break: break-word;
+  }
+
+  &__reason {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    color: #fff;
+    background: $color-soso;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  &__note {
+    font-size: $font-size-sm;
+    line-height: 1.6;
+    margin-top: 4px;
+    word-break: break-word;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+    margin-top: $spacing-sm;
+  }
+
+  &__meta {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    margin-left: auto;
+  }
+}
+
+.notdo-empty {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  text-align: center;
+  line-height: 1.7;
+  padding: $spacing-sm 0;
+}
+
+.result-notdo {
+  background: $color-surface-2;
+  border-radius: $radius-md;
+  padding: 12px $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  &__toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: $spacing-sm;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    min-height: 36px;
+
+    input {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin: 0;
+      accent-color: $color-primary;
+    }
+  }
+
+  &__reasons {
+    margin: $spacing-md 0 0;
+  }
+}
+
+.badge--notdo {
+  background: $color-soso;
+}
