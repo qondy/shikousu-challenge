@@ -225,6 +225,29 @@
         <p id="notdo-empty" class="notdo-empty">結果の記録で「やめる」を選ぶと、ここに入れられます。</p>
       </section>
 
+      <!-- ミスOK（旧アプリ「ミスOK」） -->
+      <section class="section" id="section-miss">
+        <div class="section__head">
+          <h2 class="section__title">ミスOK</h2>
+          <p class="section__desc">ミスが怖くても動けたら、それで100点。不安を越えて「やってみた」ことを、その場でひとこと記録します。あとで結果と学びを振り返りましょう。</p>
+        </div>
+        <div class="miss-week">
+          <div class="miss-week__item"><span class="miss-week__num" id="miss-week-count">0</span><span class="miss-week__label">今週やってみた</span></div>
+          <div class="miss-week__item"><span class="miss-week__num" id="miss-week-mistakes">0</span><span class="miss-week__label">ミスしても動けた</span></div>
+          <div class="miss-week__item"><span class="miss-week__num" id="miss-week-delta">-</span><span class="miss-week__label">行動後の不安の変化</span></div>
+        </div>
+        <form id="miss-form" class="card-surface miss-form" novalidate>
+          <label class="field__label" for="miss-text">どんな行動をした？</label>
+          <textarea id="miss-text" class="miss-input" rows="2" maxlength="200" placeholder="例：気になっていたことを上司に聞いてみた"></textarea>
+          <p class="field__label miss-form__label">行動前の不安（任意）</p>
+          <div class="miss-dots" id="miss-anxiety-before"></div>
+          <button type="submit" id="miss-submit" class="btn btn--primary btn--block">やってみた</button>
+        </form>
+        <div id="miss-list" class="miss-list"></div>
+        <div id="miss-empty" class="empty-state card-surface hidden">まだ記録がありません。小さな一歩でも、やってみたら記録しましょう。</div>
+        <button type="button" id="miss-more" class="btn btn--ghost btn--block hidden">もっと見る</button>
+      </section>
+
       <!-- 挑戦の歩み -->
       <section class="section" id="section-history">
         <div class="section__head">

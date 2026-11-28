@@ -20,6 +20,7 @@ import {
 } from './words';
 import { Decision, Feel, Fu, FuKind, Habit, NotDo, NotDoReason, Try } from './types';
 import { initClickTracking } from './analytics';
+import { initMiss, setMissUser } from './miss';
 
 initClickTracking();
 
@@ -968,6 +969,7 @@ function handleUser(user: User | null): void {
   state.habits = [];
   state.notdos = [];
   state.uid = user?.uid ?? null;
+  setMissUser(user?.uid ?? null, onLoadError);
 
   if (!user) {
     loginScreen.classList.remove('hidden');
@@ -1285,3 +1287,6 @@ renderHasslePicker();
 renderPresets(planPresets, inputPlanAt);
 renderHabitDays();
 onAuthChange(handleUser);
+
+// ===== ミスOK（旧アプリを統合） =====
+initMiss({ askConfirm });

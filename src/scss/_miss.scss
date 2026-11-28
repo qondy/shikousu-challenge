@@ -1,0 +1,175 @@
+// ===== ミスOK（旧アプリ「ミスOK」を統合） =====
+$color-mistake: $color-fail;
+
+.miss-week {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: $color-surface;
+    border-radius: $radius-md;
+    padding: $spacing-sm;
+    text-align: center;
+  }
+
+  &__num {
+    font-size: $font-size-xl;
+    font-weight: 800;
+    color: $color-primary-ink;
+  }
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    line-height: 1.4;
+  }
+}
+
+.miss-form {
+  margin-bottom: $spacing-md;
+
+  .btn { margin-top: $spacing-md; }
+
+  &__label { margin-top: $spacing-md; }
+}
+
+.miss-input {
+  width: 100%;
+  padding: 10px $spacing-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  font-size: $font-size-base;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.miss-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.miss-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: $color-surface-3;
+  background: $color-surface-2;
+
+  &.is-on {
+    color: $color-primary;
+  }
+}
+
+.miss-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.miss-card {
+  background: $color-surface;
+  border-radius: $radius-md;
+  border-left: 4px solid $color-soso;
+  padding: $spacing-xs $spacing-md $spacing-sm;
+
+  &--good { border-left-color: $color-good; }
+  &--mistake { border-left-color: $color-mistake; }
+
+  &__head {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    text-align: left;
+  }
+
+  &__date {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: $color-surface-2;
+    color: $color-text-muted;
+
+    &--good { color: $color-good; }
+    &--mistake { color: $color-mistake; }
+  }
+
+  &__meta,
+  &__learning {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    line-height: 1.6;
+  }
+
+  &__learning {
+    margin-top: 2px;
+    color: $color-text;
+  }
+}
+
+.miss-reflect {
+  border-top: 1px dashed $color-border;
+  margin-top: $spacing-xs;
+  padding-top: $spacing-sm;
+
+  &__label {
+    font-size: $font-size-xs;
+    font-weight: 700;
+    color: $color-text-muted;
+    margin: $spacing-sm 0 $spacing-xs;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: $spacing-sm;
+
+    .btn { min-height: 40px; }
+  }
+}
+
+.miss-outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.miss-outcome {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: $font-size-sm;
+  font-weight: 700;
+  background: $color-surface-2;
+  color: $color-text-muted;
+
+  &.is-selected {
+    background: $color-primary-ink;
+    color: #fff;
+  }
+}
