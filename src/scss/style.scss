@@ -3,6 +3,15 @@
 @import 'base';
 @import 'app';
 @import 'miss';
+@import 'webpush';
+
+:root {
+  --webpush-accent: #b35309;
+}
+
+.push-box {
+  margin-top: 24px;
+}
 
 /* iOS Safari: inputへのフォーカス時の自動拡大を防ぐ(16px未満だと発生) */
 @media (max-width: 480px) {

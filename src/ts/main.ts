@@ -19,7 +19,9 @@ import {
   NOTDO_REASONS, notDoReasonLabel, isSimilarTitle,
 } from './words';
 import { Decision, Feel, Fu, FuKind, Habit, NotDo, NotDoReason, Try } from './types';
-import { initClickTracking } from './analytics';
+import { initClickTracking, track } from './analytics';
+import { db } from './firebase';
+import { mountPushPanel, forgetPushOnLogout } from './webpush';
 import { initMiss, setMissUser } from './miss';
 
 initClickTracking();
@@ -36,6 +38,7 @@ const userAvatar = $<HTMLImageElement>('user-avatar');
 const userName = $('user-name');
 const btnGoogleLogin = $<HTMLButtonElement>('btn-google-login');
 const btnLogout = $<HTMLButtonElement>('btn-logout');
+const pushBox = $('push-box');
 
 const dailyWordEl = $('daily-word');
 const statTotal = $('stat-total');
@@ -995,6 +998,13 @@ function handleUser(user: User | null): void {
     subscribeFus(user.uid, (list) => { state.fus = list; renderAll(); }, onLoadError),
     subscribeHabits(user.uid, (list) => { state.habits = list; renderAll(); }, onLoadError),
     subscribeNotDos(user.uid, (list) => { state.notdos = list; renderAll(); }, onLoadError),
+    mountPushPanel({
+      box: pushBox,
+      db,
+      user,
+      description: '毎晩21時ごろ、今日まだ試行や「決めたこと」のチェックがないときにお知らせします。',
+      onTrack: (name) => track(name),
+    }),
   );
 }
 
@@ -1016,12 +1026,19 @@ btnGoogleLogin.addEventListener('click', async () => {
   }
 });
 
+let loggingOut = false;
 btnLogout.addEventListener('click', async () => {
+  if (loggingOut) return;
+  loggingOut = true;
   try {
+    // この端末に前の人の通知が届き続けないよう、ログアウトの前に通知の登録を外す
+    if (state.uid) await forgetPushOnLogout(db, state.uid);
     await logout();
   } catch (err) {
     console.error(err);
     showToast('ログアウトに失敗しました');
+  } finally {
+    loggingOut = false;
   }
 });
 
